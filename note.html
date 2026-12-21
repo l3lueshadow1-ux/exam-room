@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&family=Sarabun:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light;--navy:#1c2529;--up:#2c383d;--cream:#f6f6f3;--yellow:#f5c842;--desk:#e7e5dc;--ink:#1c2529;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
@@ -60,6 +60,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 dialog{border:0;border-radius:18px;background:var(--cream);color:var(--ink);padding:24px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
 dialog::backdrop{background:#0b1215b0}dialog h2{font-size:21px;margin-bottom:14px}dialog p{margin:0 0 16px;font-weight:400;white-space:pre-line}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;justify-content:flex-end}.row .btn:not(.y):not(.red){background:#e7e5dc;color:var(--navy)}
+#txSz button{min-height:40px;padding:0 14px;background:#e7e5dc;border-radius:10px}#txSz button[aria-pressed=true]{background:var(--navy);color:var(--cream)}
 .list{display:grid;gap:8px}.list button{background:#fff;text-align:left;padding:10px 16px;min-height:52px}
 #pagesDlg{width:min(860px,calc(100vw - 24px))}#pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px}
 .pg canvas{width:100%;display:block;background:#fff;border-radius:4px;box-shadow:0 1px 6px #0003}.pg>button{padding:0;display:block;width:100%;border-radius:4px}.pg.on>button{outline:4px solid var(--yellow)}
@@ -76,10 +77,13 @@ dialog::backdrop{background:#0b1215b0}dialog h2{font-size:21px;margin-bottom:14p
  <nav id="rail" aria-label="เครื่องมือ"><div id="tools"></div><div id="opt"><div id="kinds"></div><div id="sizes"></div><div id="cols"></div></div></nav>
  <section id="stage"><canvas id="cv"></canvas><canvas id="live" aria-label="หน้ากระดาษสำหรับเขียน"></canvas>
   <button id="addEnd"><span>เพิ่มหน้า</span></button>
-  <div id="selbar" hidden><button data-a="color">เปลี่ยนสี</button><button data-a="copy">ทำสำเนา</button><button data-a="del">ลบ</button></div>
+  <div id="selbar" hidden><button data-a="small" aria-label="เล็กลง">－</button><button data-a="big" aria-label="ใหญ่ขึ้น">＋</button><button data-a="edit" id="selEdit">แก้ข้อความ</button><button data-a="color">เปลี่ยนสี</button><button data-a="copy">ทำสำเนา</button><button data-a="del">ลบ</button></div>
   <button id="finger" aria-pressed="true"></button></section>
 </main>
 <dialog id="askDlg"><form method="dialog"><h2 id="aT"></h2><p id="aP"></p><div class="list" id="aL"></div><div class="row" id="aR"></div></form></dialog>
+<dialog id="txDlg"><form method="dialog"><h2 id="txT">พิมพ์ข้อความ</h2><textarea id="txIn" rows="4" style="width:100%;font:400 22px/1.4 Sarabun,sans-serif;border:2px solid #d6d2c4;border-radius:10px;padding:10px;resize:vertical" placeholder="พิมพ์ข้อความที่นี่…"></textarea>
+<div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap"><span>ขนาด</span><span id="txSz" style="display:flex;gap:6px"></span></div>
+<div class="row"><button class="btn red" value="del" id="txDel">ลบ</button><span style="flex:1"></span><button class="btn" value="">ยกเลิก</button><button class="btn y" value="ok">ตกลง</button></div></form></dialog>
 <dialog id="pagesDlg"><div class="hd"><h2>หน้าทั้งหมด</h2><button class="btn" style="background:#e7e5dc;color:var(--navy)" id="addImg">เพิ่มรูปหรือ PDF</button><button class="btn y" id="addPg">เพิ่มหน้า</button><button class="btn" style="background:#e7e5dc;color:var(--navy)" id="pgX">ปิด</button></div><div id="pg"></div></dialog>
 <div id="sizePop" hidden role="dialog" aria-label="ปรับขนาด"><div class="h2"><span id="szT"></span><span id="szV"></span></div><div id="prev"><i></i></div>
  <div class="sl"><button id="szM" aria-label="เล็กลง">−</button><input id="szR" type="range" min="0" max="1000" aria-label="ขนาด"><button id="szP" aria-label="ใหญ่ขึ้น">+</button></div><div id="presets"></div></div>
@@ -90,7 +94,7 @@ dialog::backdrop{background:#0b1215b0}dialog h2{font-size:21px;margin-bottom:14p
 <symbol id="s-pages" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/></symbol>
 <symbol id="s-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></symbol>
 <symbol id="s-pen" viewBox="0 0 24 24"><path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4"/></symbol><symbol id="s-hl" viewBox="0 0 24 24"><path d="m8 13 7-9 5 4-7 9zM8 13l-2 4 3 2 4-2M4 21h9"/></symbol><symbol id="s-er" viewBox="0 0 24 24"><path d="m4 15 9-10 7 6-8 9H8zM9 10l7 6"/></symbol><symbol id="s-shape" viewBox="0 0 24 24"><circle cx="9" cy="9" r="5"/><rect x="11" y="11" width="9" height="9" rx="1"/></symbol><symbol id="s-lasso" viewBox="0 0 24 24"><path stroke-dasharray="3 3" d="M12 4c5 0 8 2.300 8 5.500S17 15 12 15s-8-2.300-8-5.500S7 4 12 4z"/><path d="M8 14c-2 1-2 4 0 6"/></symbol>
-<symbol id="s-up" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol><symbol id="s-dn" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="s-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 16V5h10"/></symbol><symbol id="s-del" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></symbol>
+<symbol id="s-tx" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></symbol><symbol id="s-img" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></symbol><symbol id="s-up" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol><symbol id="s-dn" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="s-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 16V5h10"/></symbol><symbol id="s-del" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></symbol>
 </defs></svg>
 
 <script>
@@ -146,7 +150,7 @@ function getBg(p){const k=p.bg.id+':'+p.bg.n;let e=bgs.get(k);if(e){bgs.delete(k
 
 /* ---------- วาดเส้น ---------- */
 const geo=new WeakMap;
-function shape(s){let g=geo.get(s);if(g)return g;const p=s.p,n=p.length/3,P=new Path2D;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+function shape(s){let g=geo.get(s);if(g)return g;if(s.t==='x'||s.t==='i'){g={P:new Path2D,b:[s.p[0],s.p[1],s.p[3],s.p[4]]};geo.set(s,g);return g}const p=s.p,n=p.length/3,P=new Path2D;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(let i=0;i<p.length;i+=3){x0=Math.min(x0,p[i]);y0=Math.min(y0,p[i+1]);x1=Math.max(x1,p[i]);y1=Math.max(y1,p[i+1])}
  if(s.t==='h'||s.k==='dash'||s.k==='dot'||s.k==='pencil'){P.moveTo(p[0],p[1]);if(n===1)P.lineTo(p[0]+.1,p[1]);for(let i=1;i<n-1;i++)P.quadraticCurveTo(p[i*3],p[i*3+1],(p[i*3]+p[i*3+3])/2,(p[i*3+1]+p[i*3+4])/2);if(n>1)P.lineTo(p[n*3-3],p[n*3-2])}
  else{const R=s.k==='ball'?q=>s.w/2:s.k==='brush'?q=>s.w/2*(.12+2.2*Math.pow(q,1.6)):q=>s.w/2*(.4+1.2*q);let ax,ay,ar;
@@ -157,7 +161,7 @@ function shape(s){let g=geo.get(s);if(g)return g;const p=s.p,n=p.length/3,P=new 
   else{let mx=p[0],my=p[1],mr=p[2];for(let i=1;i<n;i++){const cx=p[i*3],cy=p[i*3+1],cr=p[i*3+2],L=i===n-1,ex=L?cx:(cx+p[i*3+3])/2,ey=L?cy:(cy+p[i*3+4])/2,er=L?cr:(cr+p[i*3+5])/2,k=Math.max(1,Math.min(24,Math.ceil((Math.hypot(cx-mx,cy-my)+Math.hypot(ex-cx,ey-cy))/5)));
    for(let j=1;j<=k;j++){const t=j/k,u=1-t;to(u*u*mx+2*u*t*cx+t*t*ex,u*u*my+2*u*t*cy+t*t*ey,R(mr+(er-mr)*t))}mx=ex;my=ey;mr=er}}}
  const m=s.k==='brush'?s.w*1.3:s.w;g={P,b:[x0-m,y0-m,x1+m,y1+m]};geo.set(s,g);return g}
-function ink(c,s){const g=shape(s);if(s.t==='h'){c.save();c.globalCompositeOperation='multiply';c.strokeStyle=s.c;c.lineWidth=s.w;c.lineCap='round';c.lineJoin='round';c.stroke(g.P);c.restore()}
+function ink(c,s){if(s.t==='x')return drawText(c,s);if(s.t==='i')return drawImg(c,s);const g=shape(s);if(s.t==='h'){c.save();c.globalCompositeOperation='multiply';c.strokeStyle=s.c;c.lineWidth=s.w;c.lineCap='round';c.lineJoin='round';c.stroke(g.P);c.restore()}
  else if(s.k==='dash'||s.k==='dot'){c.save();c.strokeStyle=s.c;c.lineWidth=s.w;c.lineCap='round';c.lineJoin='round';c.setLineDash(s.k==='dash'?[s.w*3,s.w*2.6]:[.01,s.w*2.2]);c.stroke(g.P);c.restore()}
  else if(s.k==='pencil'){c.save();c.strokeStyle=s.c;c.lineCap='round';c.lineJoin='round';c.globalAlpha=.5;for(const[dx,dy,l]of[[0,0,.8],[.22,.18,.45],[-.2,.25,.4]]){c.save();c.translate(dx*s.w,dy*s.w);c.lineWidth=s.w*l;c.stroke(g.P);c.restore()}c.restore()}
  else{c.fillStyle=s.c;c.fill(g.P)}}
@@ -165,6 +169,33 @@ function paper(c,p,kind,im){c.fillStyle='#fff';c.fillRect(0,0,W,p.h);if(p.bg){if
  const G=40;c.fillStyle='#d6dde4';if(kind==='line')for(let y=120;y<p.h-20;y+=G)c.fillRect(0,y,W,1.4);
  if(kind==='grid'){for(let y=G;y<p.h;y+=G)c.fillRect(0,y,W,1.2);for(let x=G;x<W;x+=G)c.fillRect(x,0,1.2,p.h)}}
 
+
+/* ---------- กล่องข้อความ + รูปภาพ ---------- */
+const FONT=sz=>`400 ${sz}px Sarabun,"TH Sarabun New","Noto Sans Thai",sans-serif`,TXS=[['เล็ก',22],['กลาง',30],['ใหญ่',42],['ใหญ่มาก',58]];
+function wrap(c,text,w,sz){c.font=FONT(sz);const out=[];for(const para of String(text).split('\n')){let line='';const seg=typeof Intl!=='undefined'&&Intl.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(para)].map(x=>x.segment):para.split(/(\s+)/);
+ for(const t of seg){if(c.measureText(line+t).width>w&&line){out.push(line);line=t.trimStart()}else line+=t;while(c.measureText(line).width>w&&line.length>1){let k=line.length-1;while(k>1&&c.measureText(line.slice(0,k)).width>w)k--;out.push(line.slice(0,k));line=line.slice(k)}}out.push(line)}return out}
+const mctx=document.createElement('canvas').getContext('2d');
+function textBox(text,sz,x,y,maxw){const L=wrap(mctx,text,maxw,sz);mctx.font=FONT(sz);const w=Math.max(20,...L.map(l=>mctx.measureText(l).width));return[r1(x),r1(y),.5,r1(x+w+4),r1(y+L.length*sz*1.35+sz*.3),.5]}
+function drawText(c,s){const w=s.p[3]-s.p[0]+2,L=wrap(c,s.v,w,s.z);c.save();c.font=FONT(s.z);c.fillStyle=s.c;c.textBaseline='top';L.forEach((l,i)=>c.fillText(l,s.p[0],s.p[1]+i*s.z*1.35+s.z*.12));c.restore()}
+const IMG=new Map;
+function loadImg(id){let e=IMG.get(id);if(e)return e;e={im:null,p:null};IMG.set(id,e);e.p=db.get('blobs',id).then(async b=>{if(!b)throw 0;const u=URL.createObjectURL(new Blob([b.data],{type:'image/jpeg'})),im=new Image;im.src=u;await im.decode();e.im=im;caches.forEach(c=>c.dirty=true);paint()}).catch(()=>{e.im='x'});return e}
+function drawImg(c,s){const e=loadImg(s.id),x=s.p[0],y=s.p[1],w=s.p[3]-x,h=s.p[4]-y;if(e.im&&e.im!=='x')c.drawImage(e.im,x,y,w,h);else{c.save();c.fillStyle='#eef0f2';c.fillRect(x,y,w,h);c.restore()}}
+async function readyImgs(list){await Promise.all(list.filter(s=>s.t==='i').map(s=>loadImg(s.id).p))}
+const scaleObj=(s,ox,oy,k)=>s.t==='x'?{...s,z:Math.max(10,Math.min(160,Math.round(s.z*k))),p:textBox(s.v,Math.max(10,Math.min(160,Math.round(s.z*k))),ox+(s.p[0]-ox)*k,oy+(s.p[1]-oy)*k,Math.max(60,(s.p[3]-s.p[0])*k+40))}
+ :{...s,...(s.t==='i'?{}:{w:Math.max(.5,r1(s.w*k))}),p:s.p.map((v,i)=>i%3===0?r1(ox+(v-ox)*k):i%3===1?r1(oy+(v-oy)*k):v)};
+let txSize=30;
+const txDialog=(v,sz,canDel)=>new Promise(r=>{const d=$('txDlg');$('txT').textContent=canDel?'แก้ข้อความ':'พิมพ์ข้อความ';$('txIn').value=v||'';txSize=sz||txSize;$('txDel').hidden=!canDel;
+ const sb=()=>{$('txSz').innerHTML=TXS.map(([n,z])=>`<button type="button" data-z="${z}" aria-pressed="${z===txSize}">${n}</button>`).join('')};sb();$('txSz').onclick=e=>{const z=e.target.dataset.z;if(z){txSize=+z;sb()}};
+ d.returnValue='';d.onclose=()=>r(d.returnValue==='ok'?{v:$('txIn').value.replace(/\s+$/,''),z:txSize}:d.returnValue==='del'?{del:1}:null);d.showModal();setTimeout(()=>$('txIn').focus(),50)});
+async function textAt(i,x,y){const hit=pages[i].strokes.slice().reverse().find(s=>s.t==='x'&&x>=s.p[0]-6&&x<=s.p[3]+6&&y>=s.p[1]-6&&y<=s.p[4]+6);
+ if(hit)return editText(i,hit);const r=await txDialog('',txSize);if(!r||!r.v)return;const mw=Math.max(120,W-x-24);addStroke(i,{t:'x',v:r.v,z:r.z,c:S.col.pen,p:textBox(r.v,r.z,x,y,Math.min(mw,700))})}
+async function editText(i,s){const r=await txDialog(s.v,s.z,true);if(!r)return;const p=pages[i];
+ if(r.del||!r.v){unsel();return setInk(p,p.strokes.filter(x=>x!==s))}const n={...s,v:r.v,z:r.z,p:textBox(r.v,r.z,s.p[0],s.p[1],Math.max(120,Math.min(W-s.p[0]-24,Math.max(700,s.p[3]-s.p[0]))))};unsel();setInk(p,p.strokes.map(x=>x===s?n:x))}
+async function addImage(){const[f]=await pickFile('image/*');if(!f)return;toast('กำลังใส่รูป…',30000);
+ try{const u=URL.createObjectURL(f),im=new Image;im.src=u;await im.decode();const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),id=uid();await db.put('blobs',{id,type:'img',data:await bl.arrayBuffer()});cur.blobs=[...(cur.blobs||[]),id];
+  const i=here(),pg=pages[i],w=Math.min(460,W-80),h=w*c.height/c.width,cy=Math.max(20,Math.min(pg.h-h-20,(V.y+vh/V.s/2)-ys[i]-h/2)),x0=(W-w)/2,s={t:'i',id,p:[r1(x0),r1(cy),.5,r1(x0+w),r1(cy+h),.5]};
+  addStroke(i,s);sel={i,set:new Set([s])};box();drawSel();$('toast').hidden=true;toast('ลากเพื่อย้ายรูป · ใช้ปุ่ม ＋ － ปรับขนาด',3500)}catch(e){toast('ใส่รูปนี้ไม่ได้',4000)}}
 /* ---------- หน้าจอเขียน ---------- */
 const cv=$('cv'),lv=$('live'),cx=cv.getContext('2d'),lx=lv.getContext('2d'),stage=$('stage');
 let cur=null,pages=[],ys=[],total=0,vw=0,vh=0,dpr=1,fit=1,V={s:1,x:0,y:0},fast=0,hist=[],fut=[],sel=null,raf=0,OPT=null;
@@ -202,7 +233,7 @@ const step=(a,b,k)=>{const h=a.pop();if(!h)return;b.push(h);unsel();setInk(h[0],
 $('undo').onclick=()=>step(hist,fut,1);$('redo').onclick=()=>step(fut,hist,2);
 
 /* ---------- เครื่องมือ ---------- */
-const TOOLS=[['pen','ปากกา'],['hl','ไฮไลต์'],['er','ยางลบ'],['shape','รูปทรง'],['lasso','เลือกและย้าย']];
+const TOOLS=[['pen','ปากกา'],['hl','ไฮไลต์'],['er','ยางลบ'],['shape','รูปทรง'],['tx','กล่องข้อความ'],['img','แทรกรูปภาพ'],['lasso','เลือกและย้าย']];
 const INK=['#1B2A49','#2F6FDB','#E0453A','#2E9B6A','#F09A3E'],HL=['#FFE27A','#B8F0A8','#A9DDFF','#FFC2DC','#FFCF9E'];
 const SZR={pen:[.8,30],hl:[6,90],er:[4,240],shape:[.8,30]},PRE={pen:[2,3.5,6,10],hl:[14,24,36,52],er:[10,30,60,120],shape:[2,3.5,6,10]};
 const PENS=[['fountain','ปากกาหมึกซึม','<path fill="currentColor" stroke="none" d="M3 22c5-8 8-1 12-6s6-9 10-10c-3 3-5 10-9 12s-7-2-13 4z"/>'],['ball','ปากกาลูกลื่น','<path d="M4 20c5-10 9 4 13-4s5-6 7-8"/>'],['brush','พู่กัน','<path fill="currentColor" stroke="none" d="M2 23c3-2 6-13 12-13s7 6 11-4c-1 9-5 12-10 11-5-1-6 6-13 6z"/>'],['pencil','ดินสอ','<path stroke-width="1.4" opacity=".55" d="M4 20c5-10 9 4 13-4s5-6 7-8"/><path stroke-width="1.2" opacity=".5" d="M5 21c5-10 9 4 13-4s5-6 7-8"/>'],['dash','เส้นประ','<path stroke-dasharray="4 3.500" d="M4 20c5-10 9 4 13-4s5-6 7-8"/>'],['dot','เส้นจุด','<path stroke-width="2.800" stroke-dasharray=".1 4.500" d="M4 20c5-10 9 4 13-4s5-6 7-8"/>']];
@@ -210,7 +241,10 @@ const penIcon=k=>`<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" str
 const KIND={er:[['part','ลบเฉพาะจุด'],['whole','ลบทั้งเส้น']],shape:[['line','เส้นตรง'],['arrow','ลูกศร'],['rect','สี่เหลี่ยม'],['oval','วงกลม']]};
 let S={tool:'pen',col:{pen:INK[0],hl:HL[0]},w:{pen:3.500,hl:24,er:22,shape:3.500},kind:{er:'part',shape:'line',pen:'fountain'},finger:true,sawPen:false};
 try{const o=JSON.parse(localStorage.getItem('shn-set')||'null');if(o)S={...S,...o,col:{...S.col,...o.col},w:{...S.w,...o.w},kind:{...S.kind,...o.kind}}}catch(e){}
-const ck=()=>S.tool==='hl'?'hl':'pen',width=()=>S.w[S.tool];
+/* แท็บเล็ต (iPad) = นิ้วเดียวเลื่อนหน้า ปากกาเขียน · มือถือ = นิ้วเขียนได้ (เปลี่ยนเองได้ที่ปุ่มมุมขวาล่าง) */
+const TABLET=(navigator.maxTouchPoints||0)>0&&Math.min(screen.width,screen.height)>=700;
+if(!S.fingerSet)S.finger=!TABLET;
+const ck=()=>S.tool==='hl'?'hl':'pen',width=()=>S.w[S.tool]||3;
 const pos=t=>{const[a,b]=SZR[t];return Math.log(S.w[t]/a)/Math.log(b/a)},fmt=v=>v<10?String(Math.round(v*10)/10):String(Math.round(v));
 function ui(){try{localStorage.setItem('shn-set',JSON.stringify(S))}catch(e){}
  const t=S.tool;$('tools').innerHTML=TOOLS.map(([k,n])=>`<button data-t="${k}" aria-label="${n}" title="${n}" aria-pressed="${k===t}">${icon(k)}</button>`).join('');
@@ -220,8 +254,9 @@ function ui(){try{localStorage.setItem('shn-set',JSON.stringify(S))}catch(e){}
  $('cols').innerHTML=t==='er'?'':L.map(x=>`<button class="dot" data-c="${x}" aria-label="สี ${x}" aria-pressed="${x===c}"><i style="background:${x}"></i></button>`).join('')+`<span class="dot" id="custom" aria-pressed="${!on}"><i ${on?'':`style="background:${esc(c)}"`}></i><input type="color" id="pickc" aria-label="เลือกสีเอง" value="${esc(c)}"></span>`;
  if($('pickc'))$('pickc').onchange=e=>{S.col[ck()]=e.target.value;ui()};
  lv.style.mixBlendMode=t==='hl'?'multiply':'';$('finger').setAttribute('aria-pressed',S.finger);$('finger').textContent=S.finger?'นิ้ว: เขียน':'นิ้ว: เลื่อนหน้า'}
-const setTool=t=>{unsel();$('sizePop').hidden=true;S.tool=t;ui()};
-$('rail').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.t)return setTool(d.t);if(b.id==='sizeBtn')return openSize(b);if(d.k){S.kind[S.tool]=d.k;if(S.tool==='pen')toast(PENS.find(p=>p[0]===d.k)[1],1400)}if(d.c)S.col[ck()]=d.c;ui()};
+const setTool=t=>{unsel();$('sizePop').hidden=true;S.tool=t;ui();lv.style.cursor=t==='tx'?'text':'crosshair';if(t==='tx')toast('แตะบนกระดาษตรงที่จะพิมพ์ · แตะข้อความเดิมเพื่อแก้',2600)};
+try{document.fonts.load(FONT(30)).then(()=>{caches.forEach(c=>c.dirty=true);paint()})}catch(e){}
+$('rail').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.t==='img')return addImage();if(d.t)return setTool(d.t);if(b.id==='sizeBtn')return openSize(b);if(d.k){S.kind[S.tool]=d.k;if(S.tool==='pen')toast(PENS.find(p=>p[0]===d.k)[1],1400)}if(d.c)S.col[ck()]=d.c;ui()};
 function setW(v){const t=S.tool,[a,b]=SZR[t];S.w[t]=Math.max(a,Math.min(b,Math.round(v*10)/10));ui();szShow()}
 function szShow(){if($('sizePop').hidden||!SZR[S.tool])return;const t=S.tool,w=S.w[t],d=Math.min(110,Math.max(2,w*V.s)),i=$('prev').firstElementChild;
  $('szV').textContent=fmt(w)+(w*V.s>110?' (ย่อในตัวอย่าง)':'');$('szR').value=Math.round(pos(t)*1000);
@@ -234,7 +269,7 @@ $('szR').oninput=e=>{const[a,b]=SZR[S.tool];setW(a*Math.pow(b/a,e.target.value/1
 $('szM').onclick=()=>setW(S.w[S.tool]/1.12);$('szP').onclick=()=>setW(S.w[S.tool]*1.12);
 $('presets').onclick=e=>{const v=e.target.dataset.w;if(v)setW(+v)};
 document.addEventListener('pointerdown',e=>{const p=$('sizePop');if(!p.hidden&&!p.contains(e.target)&&!e.target.closest('#sizeBtn'))p.hidden=true},true);
-$('finger').onclick=()=>{S.finger=!S.finger;ui()};
+$('finger').onclick=()=>{S.finger=!S.finger;S.fingerSet=true;ui();toast(S.finger?'ใช้นิ้วเขียนได้ (เลื่อนหน้าใช้ 2 นิ้ว)':'นิ้วเดียวเลื่อนหน้า · เขียนด้วยปากกา',2200)};
 
 /* ---------- ปากกา นิ้ว เมาส์ ---------- */
 const r1=n=>Math.round(n*10)/10;let act=null,penT=0,mom=0;const tch=new Map;
@@ -245,6 +280,7 @@ const shapePts=(k,a,b)=>{const o=[],add=(x,y)=>o.push(r1(x),r1(y),.5),seg=(x0,y0
   if(k==='arrow'){const t=Math.atan2(b[1]-a[1],b[0]-a[0]),l=16+width()*3;for(const z of[2.6,-2.6]){const q=[b[0]+l*Math.cos(t+z),b[1]+l*Math.sin(t+z)];seg(b[0],b[1],...q);seg(...q,b[0],b[1])}}}return o};
 function begin(e){const[x,y]=world(e),i=pageAt(y),l=[x,y-ys[i]],p=pages[i];if(x<-30||x>W+30||l[1]<-GAP||l[1]>p.h+GAP)return;cancelAnimationFrame(mom);
  if(sel){const b=sel.b;if(sel.i===i&&l[0]>b[0]-12&&l[0]<b[2]+12&&l[1]>b[1]-12&&l[1]<b[3]+12){sel.move=[0,0];act={id:e.pointerId,k:'move',i,a:l};const c=caches.get(p.id);if(c)c.dirty=true;$('selbar').hidden=true;paint();return}unsel()}
+ if(S.tool==='tx'){const xx=Math.max(4,Math.min(W-60,l[0])),yy=Math.max(4,Math.min(p.h-30,l[1]));textAt(i,xx,yy);return}
  act={id:e.pointerId,k:S.tool,i,a:l,pts:[],pr:.5,type:e.pointerType,from:p.strokes};feed(e,true)}
 function feed(e,first){const a=act,p=pages[a.i],evs=e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e];
  for(const v of evs){const[x,wy]=world(v),y=wy-ys[a.i],cxp=Math.max(0,Math.min(W,x)),cyp=Math.max(0,Math.min(p.h,y));
@@ -258,7 +294,8 @@ function preview(){const a=act;wipe();if(a.k==='move')return drawSel();
   else{const s=mk(a);if(s)ink(c,{...s})}})}
 function erase(a,x,y){const p=pages[a.i],r=width()/2,l=a.last||[x,y],n=Math.max(1,Math.ceil(Math.hypot(x-l[0],y-l[1])/(r*.7)));let cur2=p.strokes;
  for(let j=1;j<=n;j++){const ex=l[0]+(x-l[0])*j/n,ey=l[1]+(y-l[1])*j/n,out=[];let ch=false;
-  for(const s of cur2){const b=shape(s).b,q=s.p,R=r+s.w/2;if(ex<b[0]-r||ex>b[2]+r||ey<b[1]-r||ey>b[3]+r){out.push(s);continue}
+  for(const s of cur2){const b=shape(s).b,q=s.p,R=r+(s.w||0)/2;if(ex<b[0]-r||ex>b[2]+r||ey<b[1]-r||ey>b[3]+r){out.push(s);continue}
+   if(s.t==='x'||s.t==='i'){ch=true;continue}
    const dense=[];for(let i=0;i<q.length;i+=3){if(i){const d=Math.hypot(q[i]-q[i-3],q[i+1]-q[i-2]),m=Math.ceil(d/6);for(let t=1;t<m;t++)dense.push(q[i-3]+(q[i]-q[i-3])*t/m,q[i-2]+(q[i+1]-q[i-2])*t/m,q[i-1]+(q[i+2]-q[i-1])*t/m)}dense.push(q[i],q[i+1],q[i+2])}
    const runs=[[]];let hit=false;for(let i=0;i<dense.length;i+=3){if(Math.hypot(dense[i]-ex,dense[i+1]-ey)<R){hit=true;if(runs[runs.length-1].length)runs.push([])}else runs[runs.length-1].push(r1(dense[i]),r1(dense[i+1]),Math.round(dense[i+2]*100)/100)}
    if(!hit){out.push(s);continue}ch=true;if(S.kind.er==='part')for(const u of runs)if(u.length>3)out.push({...s,p:u})}
@@ -267,7 +304,7 @@ function erase(a,x,y){const p=pages[a.i],r=width()/2,l=a.last||[x,y],n=Math.max(
 function end(){const a=act;act=null;if(!a)return;cancelAnimationFrame(a.raf);wipe();const p=pages[a.i];
  if(a.k==='er'){if(a.ch)setInk(p,p.strokes,true,a.from);return}
  if(a.k==='move'){const[dx,dy]=sel.move,o=sel.set;sel.move=null;if(Math.hypot(dx,dy)>1){const ns=new Set,nx=p.strokes.map(s=>{if(!o.has(s))return s;const m=shift(s,dx,dy);ns.add(m);return m});sel.set=ns;box();setInk(p,nx)}else{const c=caches.get(p.id);if(c)c.dirty=true;paint()}return}
- if(a.k==='lasso'){const q=a.pts;if(q.length<12)return;const set=new Set(p.strokes.filter(s=>{let n=0,t=0;for(let i=0;i<s.p.length;i+=3){t++;if(inside(q,s.p[i],s.p[i+1]))n++}return n>t*.5}));if(set.size){sel={i:a.i,set};box();drawSel()}else toast('ยังไม่ได้วงโดนเส้นไหน ลองวงรอบสิ่งที่ต้องการเลือก');return}
+ if(a.k==='lasso'){const q=a.pts;if(q.length<12)return;const set=new Set(p.strokes.filter(s=>{if(s.t==='x'||s.t==='i')return inside(q,(s.p[0]+s.p[3])/2,(s.p[1]+s.p[4])/2);let n=0,t=0;for(let i=0;i<s.p.length;i+=3){t++;if(inside(q,s.p[i],s.p[i+1]))n++}return n>t*.5}));if(set.size){sel={i:a.i,set};box();drawSel()}else toast('ยังไม่ได้วงโดนเส้นไหน ลองวงรอบสิ่งที่ต้องการเลือก');return}
  const s=mk(a);if(s)addStroke(a.i,{...s,p:s.p.slice()})}
 const cancelAct=()=>{const a=act;act=null;if(!a)return;cancelAnimationFrame(a.raf);wipe();if(sel)sel.move=null;const p=pages[a.i];if(a.ch)p.strokes=a.from;const c=caches.get(p.id);if(c&&(a.ch||a.k==='move'))c.dirty=true;paint()};
 const inside=(q,x,y)=>{let r=false;for(let i=0,j=q.length-3;i<q.length;j=i,i+=3)if((q[i+1]>y)!==(q[j+1]>y)&&x<(q[j]-q[i])*(y-q[i+1])/(q[j+1]-q[i+1])+q[i])r=!r;return r};
@@ -276,14 +313,16 @@ const box=()=>{let b=[1e9,1e9,-1e9,-1e9];sel.set.forEach(s=>{const g=shape(s).b;
 function unsel(){if(!sel)return;sel=null;$('selbar').hidden=true;wipe()}
 function drawSel(){if(!sel){$('selbar').hidden=true;return}if(act&&act.k!=='move')return;wipe();const[dx,dy]=sel.move||[0,0],b=sel.b;
  onLive(sel.i,c=>{c.translate(dx,dy);if(sel.move)sel.set.forEach(s=>ink(c,s));c.strokeStyle='#2F6FDB';c.lineWidth=2/V.s;c.setLineDash([8/V.s,6/V.s]);c.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1])});
- const m=$('selbar');m.hidden=!!sel.move;if(!sel.move){const w=m.offsetWidth,x=((b[0]+b[2])/2-V.x)*V.s-w/2,t=(ys[sel.i]+b[1]-V.y)*V.s-56,bt=(ys[sel.i]+b[3]-V.y)*V.s+12;m.style.left=Math.max(8,Math.min(vw-w-8,x))+'px';m.style.top=Math.max(8,Math.min(vh-54,t>8?t:bt))+'px'}}
+ const m=$('selbar');$('selEdit').hidden=!(sel.set.size===1&&[...sel.set][0].t==='x');m.querySelector('[data-a=color]').hidden=[...sel.set].every(x=>x.t==='i');m.hidden=!!sel.move;if(!sel.move){const w=m.offsetWidth,x=((b[0]+b[2])/2-V.x)*V.s-w/2,t=(ys[sel.i]+b[1]-V.y)*V.s-56,bt=(ys[sel.i]+b[3]-V.y)*V.s+12;m.style.left=Math.max(8,Math.min(vw-w-8,x))+'px';m.style.top=Math.max(8,Math.min(vh-54,t>8?t:bt))+'px'}}
 $('selbar').onclick=e=>{const a=e.target.dataset.a;if(!a||!sel)return;const p=pages[sel.i],o=sel.set;
  if(a==='del'){const n=p.strokes.filter(s=>!o.has(s));unsel();setInk(p,n)}
- if(a==='color'){const ns=new Set,n=p.strokes.map(s=>{if(!o.has(s))return s;const m={...s,c:s.t==='h'?S.col.hl:S.col.pen};ns.add(m);return m});sel.set=ns;setInk(p,n)}
+ if(a==='big'||a==='small'){const k=a==='big'?1.15:1/1.15,ox=sel.b[0],oy=sel.b[1],ns=new Set,n=p.strokes.map(s=>{if(!o.has(s))return s;const m=scaleObj(s,ox,oy,k);ns.add(m);return m});sel.set=ns;box();setInk(p,n)}
+ if(a==='edit'){const t=[...o].find(s=>s.t==='x');if(t)editText(sel.i,t)}
+ if(a==='color'){const ns=new Set,n=p.strokes.map(s=>{if(!o.has(s)||s.t==='i')return s;const m={...s,c:s.t==='h'?S.col.hl:S.col.pen};ns.add(m);return m});sel.set=ns;setInk(p,n)}
  if(a==='copy'){const ns=[...o].map(s=>shift(s,30,30));sel.set=new Set(ns);box();setInk(p,[...p.strokes,...ns])}};
 
 lv.addEventListener('pointerdown',e=>{if(e.button>0||!cur)return;e.preventDefault();try{lv.setPointerCapture(e.pointerId)}catch(x){}
- if(e.pointerType==='pen'){penT=Date.now();if(!S.sawPen){S.sawPen=true;S.finger=false;ui();toast('พบปากกาแล้ว ใช้นิ้วเลื่อนหน้าได้เลย')}tch.clear();if(act)cancelAct();return begin(e)}
+ if(e.pointerType==='pen'){penT=Date.now();if(!S.sawPen){S.sawPen=true;if(!S.fingerSet){S.finger=false;ui()}}tch.clear();if(act)cancelAct();return begin(e)}
  if(e.pointerType==='touch'){if(act&&act.type==='pen'||Date.now()-penT<400)return;tch.set(e.pointerId,[e.clientX,e.clientY,e.timeStamp]);cancelAnimationFrame(mom);
   if(tch.size===2){if(act)cancelAct()}else if(tch.size===1&&(S.finger||sel))begin(e);return}
  if(!act)begin(e)});
@@ -301,7 +340,7 @@ for(const t of['touchstart','touchmove','touchend'])lv.addEventListener(t,e=>e.p
 for(const t of['gesturestart','contextmenu','selectstart'])stage.addEventListener(t,e=>e.preventDefault());
 stage.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(mom);const r=lv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;if(e.ctrlKey||e.metaKey){const wx=mx/V.s+V.x,wy=my/V.s+V.y;V.s=Math.max(fit*.5,Math.min(fit*6,V.s*Math.exp(-e.deltaY*.006)));V.x=wx-mx/V.s;V.y=wy-my/V.s}else{V.x+=e.deltaX/V.s;V.y+=e.deltaY/V.s}gesture()},{passive:false});
 addEventListener('keydown',e=>{if(!cur||document.querySelector('dialog[open]'))return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}else if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();$('redo').click()}else if(e.ctrlKey||e.metaKey)return;
- else if({p:1,h:1,e:1,s:1,l:1}[k])setTool({p:'pen',h:'hl',e:'er',s:'shape',l:'lasso'}[k]);else if(k==='pagedown')goPage(Math.min(pages.length-1,here()+1));else if(k==='pageup')goPage(Math.max(0,here()-1));else if((k==='['||k===']')&&SZR[S.tool])setW(S.w[S.tool]*(k===']'?1.15:1/1.15));else if((k==='delete'||k==='backspace')&&sel)$('selbar').querySelector('[data-a=del]').click()});
+ else if({p:1,h:1,e:1,s:1,l:1,t:1}[k])setTool({p:'pen',h:'hl',e:'er',s:'shape',l:'lasso',t:'tx'}[k]);else if(k==='pagedown')goPage(Math.min(pages.length-1,here()+1));else if(k==='pageup')goPage(Math.max(0,here()-1));else if((k==='['||k===']')&&SZR[S.tool])setW(S.w[S.tool]*(k===']'?1.15:1/1.15));else if((k==='delete'||k==='backspace')&&sel)$('selbar').querySelector('[data-a=del]').click()});
 
 /* ---------- หน้า ---------- */
 const goPage=i=>{unsel();V.y=ys[i]-12/V.s;clamp();paint()};
@@ -311,7 +350,7 @@ const addPage=async i=>{const n=pages[i-1],p=mkPage(cur.id,{h:n&&!n.bg?n.h:A4});
 $('addEnd').onclick=()=>addPage(pages.length);
 let thN=0;
 async function thumbs(){const me=++thN,at=here();$('pg').innerHTML=pages.map((p,i)=>`<div class="pg ${i===at?'on':''}"><button data-g="${i}" aria-label="ไปหน้า ${i+1}"><canvas width="280" height="${Math.round(280*p.h/W)}"></canvas></button><div><span>${i+1}</span><button data-u="${i}" aria-label="เลื่อนไปก่อนหน้า" ${i?'':'disabled'}>${icon('up')}</button><button data-d="${i}" aria-label="เลื่อนไปถัดไป" ${i<pages.length-1?'':'disabled'}>${icon('dn')}</button><button data-y="${i}" aria-label="ทำสำเนาหน้า">${icon('copy')}</button><button data-x="${i}" aria-label="ลบหน้า">${icon('del')}</button></div></div>`).join('');
- const cs=[...$('pg').querySelectorAll('canvas')];for(let i=0;i<cs.length;i++){const p=pages[i];if(me!==thN||!p||!$('pagesDlg').open)return;const c=cs[i].getContext('2d');let im=null;if(p.bg)im=await makeBg(p.bg,280).catch(()=>null);c.scale(.28,.28);paper(c,p,cur.paper,im);p.strokes.forEach(s=>ink(c,s));if(i%4===3)await new Promise(r=>setTimeout(r))}}
+ const cs=[...$('pg').querySelectorAll('canvas')];for(let i=0;i<cs.length;i++){const p=pages[i];if(me!==thN||!p||!$('pagesDlg').open)return;const c=cs[i].getContext('2d');let im=null;if(p.bg)im=await makeBg(p.bg,280).catch(()=>null);await readyImgs(p.strokes);c.scale(.28,.28);paper(c,p,cur.paper,im);p.strokes.forEach(s=>ink(c,s));if(i%4===3)await new Promise(r=>setTimeout(r))}}
 $('pagesBtn').onclick=()=>{unsel();$('pagesDlg').showModal();thumbs()};$('pgX').onclick=()=>$('pagesDlg').close();
 $('addPg').onclick=()=>addPage(here()+1);
 $('addImg').onclick=async()=>{const f=await pickFile('image/*,application/pdf',true);if(!f.length)return;toast('กำลังเพิ่มหน้า…',60000);try{const l=await filesToPages(f,cur);await insert(here()+1,l);toast('เพิ่มแล้ว '+l.length+' หน้า')}catch(e){toast(e.message||'เปิดไฟล์ไม่ได้',5000)}};
@@ -321,7 +360,7 @@ $('pg').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const 
  else if(d.x){if(pages.length===1)return toast('ต้องมีอย่างน้อย 1 หน้า');if(await ask('ลบหน้า '+(i+1)+'?','สิ่งที่เขียนในหน้านี้จะหายถาวร',[['','ไม่ลบ'],['y','ลบหน้านี้','red']])!=='y')return;const[p]=pages.splice(i,1);hist=hist.filter(h=>h[0]!==p);fut=fut.filter(h=>h[0]!==p);hbtn();dirty.delete(p);db.del('pages',p.id).catch(oops);relist()}};
 
 /* ---------- รวมเป็น PDF (ไม่เกิน ~14 MB) ---------- */
-async function flat(p,b,w){const c=document.createElement('canvas');c.width=w;c.height=Math.round(w*p.h/W);const x=c.getContext('2d');x.scale(w/W,w/W);let im=null;if(p.bg)im=await makeBg(p.bg,w);paper(x,p,b.paper,im);p.strokes.forEach(s=>ink(x,s));return c}
+async function flat(p,b,w){await readyImgs(p.strokes);const c=document.createElement('canvas');c.width=w;c.height=Math.round(w*p.h/W);const x=c.getContext('2d');x.scale(w/W,w/W);let im=null;if(p.bg)im=await makeBg(p.bg,w);paper(x,p,b.paper,im);p.strokes.forEach(s=>ink(x,s));return c}
 async function pdfBlob(b,L,w,q,tag){const en=new TextEncoder,parts=[],off=[];let len=0;const put=x=>{const u=typeof x==='string'?en.encode(x):x;parts.push(u);len+=u.length},obj=(n,s)=>{off[n]=len;put(n+' 0 obj\n'+s)};
  put('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>\nendobj\n');obj(2,`<</Type/Pages/Count ${L.length}/Kids[${L.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>\nendobj\n`);
  for(let i=0;i<L.length;i++){const p=L[i],c=await flat(p,b,w),j=new Uint8Array(await(await new Promise(r=>c.toBlob(r,'image/jpeg',q))).arrayBuffer()),n=3+i*3,h=(595*p.h/W).toFixed(1),cmd=`q 595 0 0 ${h} 0 0 cm /I Do Q`;
