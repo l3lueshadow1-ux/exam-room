@@ -394,7 +394,9 @@ async function open(o){OPT=o;if(!idb)idb=await openDB();const id='w-'+o.key;
  if(!pages.length){const p=mkPage(b.id);pages=[p];b.pages=[p.id];await db.put('pages',p).catch(oops)}
  cur=b;hist=[];fut=[];sel=null;caches.clear();layout();$('name').textContent=b.title;$('boot').hidden=true;$('ed').hidden=false;hbtn();ui();vw=0;resize();goPage(Math.min(b.at||0,pages.length-1));
  if(!idb)toast('เครื่องนี้เก็บงานที่เขียนไม่ได้ ถ้าปิดหน้านี้งานจะหาย ควรส่งก่อนปิด',6000);else if(!fresh)toast('เปิดงานที่เขียนค้างไว้แล้ว ทำต่อได้เลย')}
-window.SHN={open,has:async key=>{if(!idb)idb=await openDB();const b=await db.get('books','w-'+key).catch(()=>null);return !!(b&&b.pages&&b.pages.length)},flush};
+window.SHN={open,has:async key=>{if(!idb)idb=await openDB();const b=await db.get('books','w-'+key).catch(()=>null);return !!(b&&b.pages&&b.pages.length)},
+ info:async key=>{if(!idb)idb=await openDB();const b=await db.get('books','w-'+key).catch(()=>null);if(!b||!b.pages)return {pages:0,bg:0,ink:0};const ps=await Promise.all(b.pages.map(x=>typeof x==='object'?x:db.get('pages',x).catch(()=>null)));const P=ps.filter(Boolean);return {pages:b.pages.length,bg:P.filter(p=>p.bg).length,ink:P.reduce((n,p)=>n+((p.strokes||[]).length),0)}},
+ reset:async key=>{if(!idb)idb=await openDB();const b=await db.get('books','w-'+key).catch(()=>null);if(b&&b.pages)for(const x of b.pages)if(typeof x!=='object')await db.del('pages',x).catch(()=>{});await db.del('books','w-'+key).catch(()=>{});try{localStorage.removeItem('shn:'+key)}catch(e){}},flush};
 (async()=>{idb=await openDB();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}window.SHN.ready=true;try{parent.postMessage({shn:'ready'},location.origin)}catch(e){}})();
 new ResizeObserver(resize).observe(stage);
 }
