@@ -83,7 +83,7 @@ body.dk #stage,body.dk #pg canvas{filter:invert(.92) hue-rotate(180deg)}
 </main>
 <dialog id="askDlg"><form method="dialog"><h2 id="aT"></h2><p id="aP"></p><div class="list" id="aL"></div><div class="row" id="aR"></div></form></dialog>
 <dialog id="txDlg"><form method="dialog"><h2 id="txT">พิมพ์ข้อความ</h2><textarea id="txIn" rows="4" style="width:100%;font:400 22px/1.4 Sarabun,sans-serif;border:2px solid #d6d2c4;border-radius:10px;padding:10px;resize:vertical" placeholder="พิมพ์ข้อความที่นี่…"></textarea>
-<div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap"><span>ขนาด</span><span id="txSz" style="display:flex;gap:6px"></span></div>
+<div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap"><span>ขนาด</span><span id="txSz" style="display:flex;gap:6px;flex-wrap:wrap;flex:1"></span></div>
 <div class="row"><button class="btn red" value="del" id="txDel">ลบ</button><span style="flex:1"></span><button class="btn" value="">ยกเลิก</button><button class="btn y" value="ok">ตกลง</button></div></form></dialog>
 <dialog id="pagesDlg"><div class="hd"><h2>หน้าทั้งหมด</h2><button class="btn" style="background:#e7e5dc;color:var(--navy)" id="addImg">เพิ่มรูปหรือ PDF</button><button class="btn y" id="addPg">เพิ่มหน้า</button><button class="btn" style="background:#e7e5dc;color:var(--navy)" id="pgX">ปิด</button></div><div id="pg"></div></dialog>
 <div id="sizePop" hidden role="dialog" aria-label="ปรับขนาด"><div class="h2"><span id="szT"></span><span id="szV"></span></div><div id="prev"><i></i></div>
@@ -172,7 +172,7 @@ function paper(c,p,kind,im){c.fillStyle='#fff';c.fillRect(0,0,W,p.h);if(p.bg){if
 
 
 /* ---------- กล่องข้อความ + รูปภาพ ---------- */
-const FONT=sz=>`400 ${sz}px Sarabun,"TH Sarabun New","Noto Sans Thai",sans-serif`,TXS=[['เล็ก',22],['กลาง',30],['ใหญ่',42],['ใหญ่มาก',58]];
+const FONT=sz=>`400 ${sz}px Sarabun,"TH Sarabun New","Noto Sans Thai",sans-serif`,TXS=[['จิ๋ว',12],['เล็ก',18],['กลาง',26],['ใหญ่',36],['ใหญ่มาก',52]];
 function wrap(c,text,w,sz){c.font=FONT(sz);const out=[];for(const para of String(text).split('\n')){let line='';const seg=typeof Intl!=='undefined'&&Intl.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(para)].map(x=>x.segment):para.split(/(\s+)/);
  for(const t of seg){if(c.measureText(line+t).width>w&&line){out.push(line);line=t.trimStart()}else line+=t;while(c.measureText(line).width>w&&line.length>1){let k=line.length-1;while(k>1&&c.measureText(line.slice(0,k)).width>w)k--;out.push(line.slice(0,k));line=line.slice(k)}}out.push(line)}return out}
 const mctx=document.createElement('canvas').getContext('2d');
@@ -182,11 +182,11 @@ const IMG=new Map;
 function loadImg(id){let e=IMG.get(id);if(e)return e;e={im:null,p:null};IMG.set(id,e);e.p=db.get('blobs',id).then(async b=>{if(!b)throw 0;const u=URL.createObjectURL(new Blob([b.data],{type:'image/jpeg'})),im=new Image;im.src=u;await im.decode();e.im=im;caches.forEach(c=>c.dirty=true);paint()}).catch(()=>{e.im='x'});return e}
 function drawImg(c,s){const e=loadImg(s.id),x=s.p[0],y=s.p[1],w=s.p[3]-x,h=s.p[4]-y;if(e.im&&e.im!=='x')c.drawImage(e.im,x,y,w,h);else{c.save();c.fillStyle='#eef0f2';c.fillRect(x,y,w,h);c.restore()}}
 async function readyImgs(list){await Promise.all(list.filter(s=>s.t==='i').map(s=>loadImg(s.id).p))}
-const scaleObj=(s,ox,oy,k)=>s.t==='x'?{...s,z:Math.max(10,Math.min(160,Math.round(s.z*k))),p:textBox(s.v,Math.max(10,Math.min(160,Math.round(s.z*k))),ox+(s.p[0]-ox)*k,oy+(s.p[1]-oy)*k,Math.max(60,(s.p[3]-s.p[0])*k+40))}
+const scaleObj=(s,ox,oy,k)=>s.t==='x'?{...s,z:Math.max(8,Math.min(160,Math.round(s.z*k))),p:textBox(s.v,Math.max(8,Math.min(160,Math.round(s.z*k))),ox+(s.p[0]-ox)*k,oy+(s.p[1]-oy)*k,Math.max(60,(s.p[3]-s.p[0])*k+40))}
  :{...s,...(s.t==='i'?{}:{w:Math.max(.5,r1(s.w*k))}),p:s.p.map((v,i)=>i%3===0?r1(ox+(v-ox)*k):i%3===1?r1(oy+(v-oy)*k):v)};
 let txSize=30;
 const txDialog=(v,sz,canDel)=>new Promise(r=>{const d=$('txDlg');$('txT').textContent=canDel?'แก้ข้อความ':'พิมพ์ข้อความ';$('txIn').value=v||'';txSize=sz||txSize;$('txDel').hidden=!canDel;
- const sb=()=>{$('txSz').innerHTML=TXS.map(([n,z])=>`<button type="button" data-z="${z}" aria-pressed="${z===txSize}">${n}</button>`).join('')};sb();$('txSz').onclick=e=>{const z=e.target.dataset.z;if(z){txSize=+z;sb()}};
+ const sb=()=>{$('txSz').innerHTML=TXS.map(([n,z])=>`<button type="button" data-z="${z}" aria-pressed="${z===txSize}">${n}</button>`).join('')+`<span style="display:flex;align-items:center;gap:6px;width:100%"><button type="button" data-d="-1" aria-label="เล็กลง">−</button><input type="range" id="txR" min="8" max="96" step="1" value="${txSize}" aria-label="ขนาดตัวอักษร" style="flex:1;accent-color:#1c2529;margin:0;min-height:40px;border:0;padding:0"><button type="button" data-d="1" aria-label="ใหญ่ขึ้น">+</button><b style="min-width:34px;text-align:right">${txSize}</b></span>`;$('txIn').style.fontSize=Math.max(14,Math.min(40,txSize*.75))+'px';$('txR').oninput=e=>{txSize=+e.target.value;$('txSz').querySelector('b').textContent=txSize;$('txSz').querySelectorAll('[data-z]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.z===txSize));$('txIn').style.fontSize=Math.max(14,Math.min(40,txSize*.75))+'px'}};sb();$('txSz').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z)txSize=+b.dataset.z;if(b.dataset.d)txSize=Math.max(8,Math.min(96,txSize+ +b.dataset.d));sb()};
  d.returnValue='';d.onclose=()=>r(d.returnValue==='ok'?{v:$('txIn').value.replace(/\s+$/,''),z:txSize}:d.returnValue==='del'?{del:1}:null);d.showModal();setTimeout(()=>$('txIn').focus(),50)});
 async function textAt(i,x,y){const hit=pages[i].strokes.slice().reverse().find(s=>s.t==='x'&&x>=s.p[0]-6&&x<=s.p[3]+6&&y>=s.p[1]-6&&y<=s.p[4]+6);
  if(hit)return editText(i,hit);const r=await txDialog('',txSize);if(!r||!r.v)return;const mw=Math.max(120,W-x-24);addStroke(i,{t:'x',v:r.v,z:r.z,c:S.col.pen,p:textBox(r.v,r.z,x,y,Math.min(mw,700))})}
@@ -317,7 +317,7 @@ function drawSel(){if(!sel){$('selbar').hidden=true;return}if(act&&act.k!=='move
  const m=$('selbar');$('selEdit').hidden=!(sel.set.size===1&&[...sel.set][0].t==='x');m.querySelector('[data-a=color]').hidden=[...sel.set].every(x=>x.t==='i');m.hidden=!!sel.move;if(!sel.move){const w=m.offsetWidth,x=((b[0]+b[2])/2-V.x)*V.s-w/2,t=(ys[sel.i]+b[1]-V.y)*V.s-56,bt=(ys[sel.i]+b[3]-V.y)*V.s+12;m.style.left=Math.max(8,Math.min(vw-w-8,x))+'px';m.style.top=Math.max(8,Math.min(vh-54,t>8?t:bt))+'px'}}
 $('selbar').onclick=e=>{const a=e.target.dataset.a;if(!a||!sel)return;const p=pages[sel.i],o=sel.set;
  if(a==='del'){const n=p.strokes.filter(s=>!o.has(s));unsel();setInk(p,n)}
- if(a==='big'||a==='small'){const k=a==='big'?1.15:1/1.15,ox=sel.b[0],oy=sel.b[1],ns=new Set,n=p.strokes.map(s=>{if(!o.has(s))return s;const m=scaleObj(s,ox,oy,k);ns.add(m);return m});sel.set=ns;box();setInk(p,n)}
+ if(a==='big'||a==='small'){const k=a==='big'?1.08:1/1.08,ox=sel.b[0],oy=sel.b[1],ns=new Set,n=p.strokes.map(s=>{if(!o.has(s))return s;const m=scaleObj(s,ox,oy,k);ns.add(m);return m});sel.set=ns;box();setInk(p,n)}
  if(a==='edit'){const t=[...o].find(s=>s.t==='x');if(t)editText(sel.i,t)}
  if(a==='color'){const ns=new Set,n=p.strokes.map(s=>{if(!o.has(s)||s.t==='i')return s;const m={...s,c:s.t==='h'?S.col.hl:S.col.pen};ns.add(m);return m});sel.set=ns;setInk(p,n)}
  if(a==='copy'){const ns=[...o].map(s=>shift(s,30,30));sel.set=new Set(ns);box();setInk(p,[...p.strokes,...ns])}};
